@@ -430,7 +430,7 @@ class BarManager:
         spads.addSpadsCommandHandler(
             {'barmanagerprintstate': hbarmanagerprintstate})
         spads.addSpadsCommandHandler({'getlastvote': hGetLastVote})
-        spads.addSpadsCommandHandler({'variablespeed': hVariableSpeed})
+        spads.addSpadsCommandHandler({'fixedspeed': hFixedSpeed})
 
         spads.addSpadsCommandHandler({'minratinglevel': getTeiserverSingleIntegerCommandHandler("minratinglevel", 0, 0, 999)})
         spads.addSpadsCommandHandler({'maxratinglevel': getTeiserverSingleIntegerCommandHandler("maxratinglevel", 1000, 1, 1000)})
@@ -524,7 +524,7 @@ class BarManager:
         spads.removeSpadsCommandHandler(['barmanagerdebuglevel'])
         spads.removeSpadsCommandHandler(['barmanagerprintstate'])
         spads.removeSpadsCommandHandler(['getlastvote'])
-        spads.removeSpadsCommandHandler(['variablespeed'])
+        spads.removeSpadsCommandHandler(['fixedspeed'])
 
         spads.removeSpadsCommandHandler(['minratinglevel'])
         spads.removeSpadsCommandHandler(['maxratinglevel'])
@@ -950,8 +950,8 @@ class BarManager:
 
             battle = spads.getLobbyInterface().getBattle()
             scriptTags = battle.get('scriptTags', {}) if battle else {}
-            variableSpeed = scriptTags.get('game/modoptions/variablespeed', '0')
-            if str(variableSpeed).lower() not in ('1', 'true'):
+            fixedSpeed = scriptTags.get('game/modoptions/fixedspeed', '1')
+            if str(fixedSpeed).lower() in ('1', 'true'):
                 res['game/modoptions/minspeed'] = 1
                 res['game/modoptions/maxspeed'] = 1
 
@@ -1272,12 +1272,12 @@ def hUnboss(source, user, params, checkOnly):
         spads.slog("Unhandled exception: " + str(sys.exc_info()
                    [0]) + "\n" + str(traceback.format_exc()), 0)
 
-def hVariableSpeed(source, user, params, checkOnly):
+def hFixedSpeed(source, user, params, checkOnly):
     if len(params) != 1 or params[0] not in ('0', '1'):
-        spads.invalidSyntax(user, 'variablespeed', 'expected 0 or 1')
+        spads.invalidSyntax(user, 'fixedspeed', 'expected 0 or 1')
         return False
 
-    return callPerlFunction('hBSet', source, user, ['variablespeed', params[0]], checkOnly)
+    return callPerlFunction('hBSet', source, user, ['fixedspeed', params[0]], checkOnly)
 
 
 def getTeiserverNoParameterCommandHandler(cmd):
