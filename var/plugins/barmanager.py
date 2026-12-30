@@ -1730,10 +1730,15 @@ def h_autohost_GAME_LUAMSG(command, playerNumInt, luahandleidInt, nullStr, messa
         if len(message) > 10 and message[0:20] == "complex-match-event:":
             payload = json.loads(base64.urlsafe_b64decode(message.partition(':')[2]).decode())
             # complex-match-event format and example at https://github.com/beyond-all-reason/Beyond-All-Reason/pull/3862
-            username = payload.get('username')
-            timeseconds = int(payload.get('frame'))//30
+            username = spads.getSpringInterface().getPlayerName(playerNumInt)
+            if username:
+                username = spads.fix_string(username)
+            frame = payload.get('frame')
             eventtype = payload.get('eventtype')
-            if username and timeseconds and eventtype:
+            if username and username.startswith('~'):
+                spads.slog(f'Ignored a complex-match-event message from anonymous spectator {username}', 3)
+            elif username and isinstance(frame, int) and eventtype:
+                timeseconds = frame // 30
                 complexMatchEventMessage = f'complex-match-event <{username}> <{eventtype}> <{timeseconds}> <{message.partition(":")[2].strip() }>'
                 spads.slog(f'Sent: complexMatchEventMessage {complexMatchEventMessage}', 3)
                 spads.sayPrivate('AutohostMonitor', complexMatchEventMessage)
